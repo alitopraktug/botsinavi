@@ -6,7 +6,7 @@ on:
       surumler: { description: "Bot sürümleri (JSON listesi)", default: '["v1", "v2", "v3"]' }
       tohum: { description: "Soru tohumu: her sayı farklı bir sınavdır", default: "1" }
       adet: { description: "Soru sayısı", default: "96" }
-      hakem: { description: "Hakem modeli", default: "gemma4:e2b" }
+      hakem: { description: "Hakem modeli", default: "qwen3.5:4b" }
 permissions:
   contents: read
 

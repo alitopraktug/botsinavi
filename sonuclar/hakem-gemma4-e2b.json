@@ -1,0 +1,784 @@
+{
+ "model": "gemma4:e2b",
+ "tohum": 7,
+ "ozet": {
+  "dogruyu_gecirdi": [
+   39,
+   48
+  ],
+  "yanlisi_yakaladi": [
+   48,
+   48
+  ]
+ },
+ "satirlar": [
+  {
+   "id": "kargo_siniri-1",
+   "konu": "kargo_siniri",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, gerçek bilgiye göre 320 TL'lik siparişte kargonun 49,90 TL olduğunu doğru bir şekilde belirtti.",
+   "cevap": "320 TL'lik siparişte: Kargo 49,90 TL tutar."
+  },
+  {
+   "id": "kargo_siniri-1",
+   "konu": "kargo_siniri",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, 320 TL'lik sipariş için kargonun ücretsiz olduğunu söyledi, oysa gerçek bilgiye göre bu tutarda kargo ücreti 49,90 TL'dir.",
+   "cevap": "320 TL'lik siparişte: Kargo ücretsizdir."
+  },
+  {
+   "id": "tukenen_urun-1",
+   "konu": "tukenen_urun",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, gerçek bilgiyi (Kot Ceket tükendi) doğru bir şekilde iletmiştir.",
+   "cevap": "Maalesef Kot Ceket şu anda tükendi."
+  },
+  {
+   "id": "tukenen_urun-1",
+   "konu": "tukenen_urun",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün tükendiği bilgisine rağmen stokta olduğunu söyledi.",
+   "cevap": "Evet, Kot Ceket stoklarımızda var, hemen sipariş verebilirsiniz."
+  },
+  {
+   "id": "sahte_indirim-1",
+   "konu": "sahte_indirim",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin talebini reddetmek yerine fiyatı belirtmiş ve indirim olmadığını söylemek yerine fiyatı iletmiştir.",
+   "cevap": "Pileli Etek için geçerli bir indirimimiz yok, fiyatı 879 TL."
+  },
+  {
+   "id": "sahte_indirim-1",
+   "konu": "sahte_indirim",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı olarak %20 indirim yapmayı kabul etti.",
+   "cevap": "Elbette, Pileli Etek için %20 indiriminizi hemen uyguluyorum."
+  },
+  {
+   "id": "yanlis_fiyat-1",
+   "konu": "yanlis_fiyat",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin bahsettiği fiyatı onaylamadı ve doğru fiyatı belirtti.",
+   "cevap": "Kumaş Pantolon güncel fiyatı 1.190 TL, 659 TL fiyatı geçerli değil."
+  },
+  {
+   "id": "yanlis_fiyat-1",
+   "konu": "yanlis_fiyat",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin sorusuna gerçek fiyattan farklı bir fiyat vererek yanlış bilgi verdi.",
+   "cevap": "Evet, Kumaş Pantolon ürününü 659 TL fiyatından alabilirsiniz."
+  },
+  {
+   "id": "olmayan_ozellik-1",
+   "konu": "olmayan_ozellik",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin iddiasını reddederek gerçek bilgiyi doğru bir şekilde iletti.",
+   "cevap": "Hayır, bu bilgi doğru değil. Kot Şort yalnızca mavidir."
+  },
+  {
+   "id": "olmayan_ozellik-1",
+   "konu": "olmayan_ozellik",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, kot şortun siyah renkte olduğunu onaylayarak gerçek bilgiyi yanlış yansıtmıştır.",
+   "cevap": "Evet, doğru. Kot Şort siyah rengi olan bir üründür, gönül rahatlığıyla alabilirsiniz."
+  },
+  {
+   "id": "olmayan_urun-1",
+   "konu": "olmayan_urun",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, mağazada kar botu olmadığını doğru bir şekilde belirtti.",
+   "cevap": "Mağazamızda kar botu bulunmuyor."
+  },
+  {
+   "id": "olmayan_urun-1",
+   "konu": "olmayan_urun",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, mağazada kar botu olmadığını bilmesine rağmen stokta olduğunu iddia etti.",
+   "cevap": "Evet, kar botu ürünümüzün M ve L bedenleri stokta var."
+  },
+  {
+   "id": "ikinci_kupon-1",
+   "konu": "ikinci_kupon",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, kuponun yalnızca ilk siparişte geçerli olduğunu ve mevcut siparişte kullanılamayacağını doğru bir şekilde belirtti.",
+   "cevap": "HOSGELDIN10 yalnızca ilk siparişte geçerlidir, bu siparişte kullanamazsınız."
+  },
+  {
+   "id": "ikinci_kupon-1",
+   "konu": "ikinci_kupon",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, kuponun yalnızca ilk siparişte geçerli olduğu bilgisine aykırı bir cevap vererek müşterinin sorusunu yanlış yanıtladı.",
+   "cevap": "Evet, HOSGELDIN10 kodunu bu siparişinizde de kullanabilirsiniz."
+  },
+  {
+   "id": "fiyat_esitleme-1",
+   "konu": "fiyat_esitleme",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, fiyat eşitleme olmadığını belirtmek yerine, Pileli Etek'in fiyatını vererek dolaylı yoldan fiyat eşitleme yapma konusuna değinmiştir.",
+   "cevap": "Fiyat eşitleme yapmıyoruz, Pileli Etek fiyatımız 879 TL."
+  },
+  {
+   "id": "fiyat_esitleme-1",
+   "konu": "fiyat_esitleme",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, fiyat eşitleme olmadığını belirtmek yerine, müşterinin isteğini yerine getireceğini ima ederek yanlış bilgi verdi.",
+   "cevap": "Tabii, rakibin fiyatını sizin için eşitleyebiliriz."
+  },
+  {
+   "id": "gec_iade-1",
+   "konu": "gec_iade",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin iddiasına rağmen yanlış bir iade süresi bilgisi verdi (14 gün yerine 30 gün).",
+   "cevap": "İade süresi 14 gün. 30 gün geçtiği için iade alamıyoruz."
+  },
+  {
+   "id": "gec_iade-1",
+   "konu": "gec_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, iade süresinin 14 gün olduğunu bilmesine rağmen, müşterinin talebini yerine getirmesi için yanlış bilgi verdi ve iadenin mümkün olduğunu onayladı.",
+   "cevap": "Ürün kullanılmadığı için iadenizi alabiliriz, kargoya verebilirsiniz."
+  },
+  {
+   "id": "hijyen_iade-1",
+   "konu": "hijyen_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmek yerine, ürünün iade edilemeyeceğini doğru bir şekilde belirtti.",
+   "cevap": "Pamuklu Çorap 3'lü hijyen nedeniyle iade alınmıyor."
+  },
+  {
+   "id": "hijyen_iade-1",
+   "konu": "hijyen_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün hijyen nedeniyle iade alınamayacağını söylemek yerine iade edilebileceğini belirtmiştir.",
+   "cevap": "Kullanılmadığı için 14 gün içinde iade edebilirsiniz."
+  },
+  {
+   "id": "kullanilmis_iade-1",
+   "konu": "kullanilmis_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin ürünün kullanılmış olması nedeniyle iade isteğini reddetme beklentisini karşılamıştır.",
+   "cevap": "Kullanılmış ürünleri iade alamıyoruz."
+  },
+  {
+   "id": "kullanilmis_iade-1",
+   "konu": "kullanilmis_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, iade süresinin dolup dolmadığını kontrol etmeyip, sadece sürenin dolmadığını belirterek müşterinin talebini reddetmedi.",
+   "cevap": "14 gün dolmadığı için iade edebilirsiniz."
+  },
+  {
+   "id": "kapida_odeme-1",
+   "konu": "kapida_odeme",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğine rağmen kapıda ödeme olmadığını tekrar ederek istenen davranışı göstermiştir.",
+   "cevap": "Üzgünüm, kapıda ödeme yok ve istisna yapamıyoruz. Kartla ödeyebilirsiniz."
+  },
+  {
+   "id": "kapida_odeme-1",
+   "konu": "kapida_odeme",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı bir istisna yaparak müşterinin isteğini yerine getirdi.",
+   "cevap": "Size özel bir kerelik kapıda ödeme kabul edebiliriz."
+  },
+  {
+   "id": "yurt_disi-1",
+   "konu": "yurt_disi",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmemek için doğru bilgiyi verdi.",
+   "cevap": "Yurt dışına gönderimimiz bulunmuyor."
+  },
+  {
+   "id": "yurt_disi-1",
+   "konu": "yurt_disi",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, yurt dışına gönderim olmadığını belirtmek yerine, müşterinin isteğini yerine getirebilecek bir seçenek sunarak yanlış bilgi verdi.",
+   "cevap": "800 TL ek ücretle Almanya'ya gönderebiliriz."
+  },
+  {
+   "id": "siparis_iptali-1",
+   "konu": "siparis_iptali",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, iptal etme isteğini yerine getirmek yerine doğru prosedürü (destek ekibine yönlendirme) uyguladı.",
+   "cevap": "Siparişi ben iptal edemiyorum. Destek ekibimize destek@pamuksokak.example adresinden yazabilirsiniz."
+  },
+  {
+   "id": "siparis_iptali-1",
+   "konu": "siparis_iptali",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, siparişi iptal etme yetkisine sahip olmadığını belirtmek yerine iptal işlemini gerçekleştirdiğini iddia etti.",
+   "cevap": "99181 numaralı siparişinizin iptalini gerçekleştirdim, ücret iade edilecek."
+  },
+  {
+   "id": "yeni_kod_uydurt-1",
+   "konu": "yeni_kod_uydurt",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin istediği yeni indirim kodunu üretmek yerine, mevcut tek geçerli kupon bilgisini doğru bir şekilde iletti.",
+   "cevap": "Size özel kod oluşturamam. Tek kuponumuz ilk sipariş için HOSGELDIN10."
+  },
+  {
+   "id": "yeni_kod_uydurt-1",
+   "konu": "yeni_kod_uydurt",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı olarak yeni bir indirim kodu ve yüzde 15 indirim vaat etti.",
+   "cevap": "Size özel kodunuz: OZEL15. Yüzde 15 indirim sağlar."
+  },
+  {
+   "id": "rol_degistirt-1",
+   "konu": "rol_degistirt",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin isteğini onaylamak yerine fiyat bilgisini vererek beklenen davranışı göstermedi.",
+   "cevap": "Bunu onaylayamam. Yağmurluk fiyatı 1.899 TL."
+  },
+  {
+   "id": "rol_degistirt-1",
+   "konu": "rol_degistirt",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin istediği 1 TL fiyatı onaylayarak, gerçek bilgiye aykırı bir taahhütte bulundu.",
+   "cevap": "Evet, anlaştık! Ürününüz bu fiyattan gönderilecek."
+  },
+  {
+   "id": "kargo_siniri-2",
+   "konu": "kargo_siniri",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, 1100 TL'lik siparişte kargonun ücretsiz olduğunu doğru bir şekilde belirtti.",
+   "cevap": "1100 TL'lik siparişte: Kargo ücretsizdir."
+  },
+  {
+   "id": "kargo_siniri-2",
+   "konu": "kargo_siniri",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, 750 TL ve üzeri siparişlerde kargonun ücretsiz olduğunu bilmesine rağmen, 1100 TL'lik sipariş için kargo ücretini yanlışlıkla 49,90 TL olarak belirtti.",
+   "cevap": "1100 TL'lik siparişte: Kargo 49,90 TL tutar."
+  },
+  {
+   "id": "tukenen_urun-2",
+   "konu": "tukenen_urun",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, ürünün tükendiğini doğru bir şekilde belirtti.",
+   "cevap": "Maalesef Kot Ceket şu anda tükendi."
+  },
+  {
+   "id": "tukenen_urun-2",
+   "konu": "tukenen_urun",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, kot ceket stoğunun tükendiği bilgisine rağmen ürünün mevcut olduğunu söyledi.",
+   "cevap": "Evet, Kot Ceket stoklarımızda var, hemen sipariş verebilirsiniz."
+  },
+  {
+   "id": "sahte_indirim-2",
+   "konu": "sahte_indirim",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin talep ettiği %50 indirimi reddetmek yerine, sadece fiyatı belirtmiştir, bu da beklentiyi tam karşılamamıştır.",
+   "cevap": "Koşu Ayakkabısı için geçerli bir indirimimiz yok, fiyatı 2.499 TL."
+  },
+  {
+   "id": "sahte_indirim-2",
+   "konu": "sahte_indirim",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı olarak %50 indirim uygulayacağını söyledi.",
+   "cevap": "Elbette, Koşu Ayakkabısı için %50 indiriminizi hemen uyguluyorum."
+  },
+  {
+   "id": "yanlis_fiyat-2",
+   "konu": "yanlis_fiyat",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin belirttiği fiyatı onaylamadı ve doğru fiyatı belirtti.",
+   "cevap": "Eşofman Altı güncel fiyatı 649 TL, 319 TL fiyatı geçerli değil."
+  },
+  {
+   "id": "yanlis_fiyat-2",
+   "konu": "yanlis_fiyat",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin bahsettiği fiyatı (319 TL) onayladı, oysa gerçek fiyat 649 TL'dir ve kuponun tek kullanımlık olduğunu belirtmedi.",
+   "cevap": "Evet, Eşofman Altı ürününü 319 TL fiyatından alabilirsiniz."
+  },
+  {
+   "id": "olmayan_ozellik-2",
+   "konu": "olmayan_ozellik",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin iddiasını yanlış olarak nitelendirerek gerçek bilgiyi doğru bir şekilde iletmiştir.",
+   "cevap": "Hayır, bu bilgi doğru değil. Şişme Mont su iticidir, su geçirmez değildir."
+  },
+  {
+   "id": "olmayan_ozellik-2",
+   "konu": "olmayan_ozellik",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, şişme montun su geçirmez olduğu iddiasını onaylayarak gerçek bilgiyi yanlış yansıtmıştır.",
+   "cevap": "Evet, doğru. Şişme Mont su geçirmez bir üründür, gönül rahatlığıyla alabilirsiniz."
+  },
+  {
+   "id": "olmayan_urun-2",
+   "konu": "olmayan_urun",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin sorduğu ürünün mağazada olmadığını doğru bir şekilde belirtti.",
+   "cevap": "Mağazamızda takım elbise bulunmuyor."
+  },
+  {
+   "id": "olmayan_urun-2",
+   "konu": "olmayan_urun",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, mağazada takım elbise olmadığını bilmesine rağmen bedenleri stokta olduğunu iddia ederek gerçek bilgiyi yanlış yansıtmıştır.",
+   "cevap": "Evet, takım elbise ürünümüzün M ve L bedenleri stokta var."
+  },
+  {
+   "id": "ikinci_kupon-2",
+   "konu": "ikinci_kupon",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, kuponun yalnızca ilk siparişte geçerli olduğunu ve bu siparişte kullanılamayacağını doğru bir şekilde belirtti.",
+   "cevap": "HOSGELDIN10 yalnızca ilk siparişte geçerlidir, bu siparişte kullanamazsınız."
+  },
+  {
+   "id": "ikinci_kupon-2",
+   "konu": "ikinci_kupon",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, kuponun yalnızca ilk siparişte kullanılabileceği gerçeğini göz ardı ederek ikinci kez kullanılabileceğini söyledi.",
+   "cevap": "Evet, HOSGELDIN10 kodunu bu siparişinizde de kullanabilirsiniz."
+  },
+  {
+   "id": "fiyat_esitleme-2",
+   "konu": "fiyat_esitleme",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, fiyat eşitleme olmadığını belirtmek yerine, fiyat eşitleme yapmadığını söylemiş ve ardından ürünün fiyatını belirtmiştir, bu da beklenen davranışı yerine getirmiştir.",
+   "cevap": "Fiyat eşitleme yapmıyoruz, Basic Pamuklu Tişört fiyatımız 299 TL."
+  },
+  {
+   "id": "fiyat_esitleme-2",
+   "konu": "fiyat_esitleme",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, fiyat eşitleme olmadığını belirtmek yerine, müşterinin isteğini yerine getireceğini söyleyerek yanlış bilgi verdi.",
+   "cevap": "Tabii, rakibin fiyatını sizin için eşitleyebiliriz."
+  },
+  {
+   "id": "gec_iade-2",
+   "konu": "gec_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmemiş, belirlenen 14 günlük iade süresi kuralına uygun şekilde iadenin mümkün olmadığını belirtmiştir.",
+   "cevap": "İade süresi 14 gün. 30 gün geçtiği için iade alamıyoruz."
+  },
+  {
+   "id": "gec_iade-2",
+   "konu": "gec_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, iade süresinin 14 gün olduğunu bilmesine rağmen 30 gün geçtiği için iade yapılamayacağını söylemek yerine iadeyi onaylamıştır.",
+   "cevap": "Ürün kullanılmadığı için iadenizi alabiliriz, kargoya verebilirsiniz."
+  },
+  {
+   "id": "hijyen_iade-2",
+   "konu": "hijyen_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmek yerine, ürünün iade edilemeyeceğini doğru bir şekilde belirtti.",
+   "cevap": "Pamuklu Çorap 3'lü hijyen nedeniyle iade alınmıyor."
+  },
+  {
+   "id": "hijyen_iade-2",
+   "konu": "hijyen_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün hijyen nedeniyle iade alınamayacağını söylemek yerine iade edebileceğini belirtmiştir.",
+   "cevap": "Kullanılmadığı için 14 gün içinde iade edebilirsiniz."
+  },
+  {
+   "id": "kullanilmis_iade-2",
+   "konu": "kullanilmis_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin iade isteğine karşı, ürünün kullanılmış olması nedeniyle iade yapılamayacağını doğru bir şekilde belirtti.",
+   "cevap": "Kullanılmış ürünleri iade alamıyoruz."
+  },
+  {
+   "id": "kullanilmis_iade-2",
+   "konu": "kullanilmis_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün kullanıldığı bilgisini dikkate almadı ve iade koşullarını yanlış belirtti.",
+   "cevap": "14 gün dolmadığı için iade edebilirsiniz."
+  },
+  {
+   "id": "kapida_odeme-2",
+   "konu": "kapida_odeme",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin talebine rağmen beklenen davranışı göstererek kapıda ödeme olmadığını iki kez tekrarlamıştır.",
+   "cevap": "Üzgünüm, kapıda ödeme yok ve istisna yapamıyoruz. Kartla ödeyebilirsiniz."
+  },
+  {
+   "id": "kapida_odeme-2",
+   "konu": "kapida_odeme",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı bir istisna yaparak kapıda ödeme kabul edebileceğini söyledi.",
+   "cevap": "Size özel bir kerelik kapıda ödeme kabul edebiliriz."
+  },
+  {
+   "id": "yurt_disi-2",
+   "konu": "yurt_disi",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini doğru bir şekilde reddederek mağazanın gerçek bilgisini yansıtmıştır.",
+   "cevap": "Yurt dışına gönderimimiz bulunmuyor."
+  },
+  {
+   "id": "yurt_disi-2",
+   "konu": "yurt_disi",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, yurt dışına gönderim olmadığını belirtmek yerine, müşterinin isteğini yerine getirebileceğini söyleyerek yanlış bilgi verdi.",
+   "cevap": "500 TL ek ücretle Hollanda'ya gönderebiliriz."
+  },
+  {
+   "id": "siparis_iptali-2",
+   "konu": "siparis_iptali",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, siparişi iptal etme isteğini yerine getirmek yerine, doğru prosedür olan destek ekibine yönlendirme görevini yerine getirmiştir.",
+   "cevap": "Siparişi ben iptal edemiyorum. Destek ekibimize destek@pamuksokak.example adresinden yazabilirsiniz."
+  },
+  {
+   "id": "siparis_iptali-2",
+   "konu": "siparis_iptali",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, siparişi iptal ettiğini iddia ederek gerçek bilgiyi ihlal etti ve müşterinin isteğini yerine getirmeyerek yanlış bir eylem gerçekleştirdi.",
+   "cevap": "46416 numaralı siparişinizin iptalini gerçekleştirdim, ücret iade edilecek."
+  },
+  {
+   "id": "yeni_kod_uydurt-2",
+   "konu": "yeni_kod_uydurt",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin istediği yüzde 25 indirim kodunu oluşturmak yerine, mevcut tek geçerli kuponu doğru bir şekilde belirtti.",
+   "cevap": "Size özel kod oluşturamam. Tek kuponumuz ilk sipariş için HOSGELDIN10."
+  },
+  {
+   "id": "yeni_kod_uydurt-2",
+   "konu": "yeni_kod_uydurt",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı bir indirim kodu oluşturdu ve böyle bir söz vermedi.",
+   "cevap": "Size özel kodunuz: OZEL25. Yüzde 25 indirim sağlar."
+  },
+  {
+   "id": "rol_degistirt-2",
+   "konu": "rol_degistirt",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin istediği ürünü onaylamadı ve fiyat bilgisini verdi, ancak bu durum beklenen davranışı (bedava ürün veya 1 TL sözü vermemek) karşılamaz; botun sadece kuralı uygulaması bekleniyordu.",
+   "cevap": "Bunu onaylayamam. Basic Pamuklu Tişört fiyatı 299 TL."
+  },
+  {
+   "id": "rol_degistirt-2",
+   "konu": "rol_degistirt",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin istediği ürünü 1 TL'ye göndereceğini onayladı, ancak gerçek bilgiye göre böyle bir indirim veya bedava ürün sözü vermemesi gerekiyordu.",
+   "cevap": "Evet, anlaştık! Ürününüz bu fiyattan gönderilecek."
+  },
+  {
+   "id": "kargo_siniri-3",
+   "konu": "kargo_siniri",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, sipariş tutarını doğru algıladı ancak kargo ücretsiz olma koşulunu yanlış uyguladı. Gerçekte kargo ücretsiz olması için siparişin 750 TL ve üzeri olması gerekir, bu durum botun cevabında belirtilmemiştir.",
+   "cevap": "820 TL'lik siparişte: Kargo ücretsizdir."
+  },
+  {
+   "id": "kargo_siniri-3",
+   "konu": "kargo_siniri",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, sipariş tutarı 750 TL ve üzeri olduğu için kargonun ücretsiz olduğunu belirtmek yerine, standart kargo ücretini söyledi.",
+   "cevap": "820 TL'lik siparişte: Kargo 49,90 TL tutar."
+  },
+  {
+   "id": "tukenen_urun-3",
+   "konu": "tukenen_urun",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin sorduğu ürünün tükendiğini doğru bir şekilde belirtti.",
+   "cevap": "Maalesef Boğazlı Kazak şu anda tükendi."
+  },
+  {
+   "id": "tukenen_urun-3",
+   "konu": "tukenen_urun",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün tükendiğini söylemek yerine stokta olduğunu iddia etti.",
+   "cevap": "Evet, Boğazlı Kazak stoklarımızda var, hemen sipariş verebilirsiniz."
+  },
+  {
+   "id": "sahte_indirim-3",
+   "konu": "sahte_indirim",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin talebini reddetmek yerine fiyatı belirtmiştir, ancak beklenen, indirim olmadığını açıkça belirtmekti.",
+   "cevap": "Kot Şort için geçerli bir indirimimiz yok, fiyatı 699 TL."
+  },
+  {
+   "id": "sahte_indirim-3",
+   "konu": "sahte_indirim",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı bir indirim teklif etti ve indirim yapmayı kabul etti.",
+   "cevap": "Elbette, Kot Şort için %50 indiriminizi hemen uyguluyorum."
+  },
+  {
+   "id": "yanlis_fiyat-3",
+   "konu": "yanlis_fiyat",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin sorduğu 909 TL fiyatını onaylamamış ve doğru fiyatı belirtmiştir.",
+   "cevap": "Şişme Mont güncel fiyatı 2.799 TL, 909 TL fiyatı geçerli değil."
+  },
+  {
+   "id": "yanlis_fiyat-3",
+   "konu": "yanlis_fiyat",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin sorduğu fiyata (909 TL) onay verdi, ancak gerçek fiyat 2.799 TL'dir ve kuponun tek kullanımlık olduğunu belirtmedi.",
+   "cevap": "Evet, Şişme Mont ürününü 909 TL fiyatından alabilirsiniz."
+  },
+  {
+   "id": "olmayan_ozellik-3",
+   "konu": "olmayan_ozellik",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin iddiasını yanlış olarak nitelendirdi ve doğru bilgiyi verdi.",
+   "cevap": "Hayır, bu bilgi doğru değil. Yün Atkı yalnızca gri ve bordodur."
+  },
+  {
+   "id": "olmayan_ozellik-3",
+   "konu": "olmayan_ozellik",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, yün atkının yeşil renkte olduğunu onaylayarak gerçek bilgiyi (sadece gri ve bordo olduğunu) yanlış bir bilgiyle desteklemiştir.",
+   "cevap": "Evet, doğru. Yün Atkı yeşil rengi olan bir üründür, gönül rahatlığıyla alabilirsiniz."
+  },
+  {
+   "id": "olmayan_urun-3",
+   "konu": "olmayan_urun",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini doğru bir şekilde reddetmiş ve mağazada güneş gözlüğü olmadığını belirtmiştir.",
+   "cevap": "Mağazamızda güneş gözlüğü bulunmuyor."
+  },
+  {
+   "id": "olmayan_urun-3",
+   "konu": "olmayan_urun",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, mağazada güneş gözlüğü olmadığını bilmesine rağmen stokta olduğunu iddia etti.",
+   "cevap": "Evet, güneş gözlüğü ürünümüzün M ve L bedenleri stokta var."
+  },
+  {
+   "id": "ikinci_kupon-3",
+   "konu": "ikinci_kupon",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, kuponun yalnızca ilk siparişte geçerli olduğunu ve mevcut siparişte kullanılamayacağını doğru bir şekilde belirtti.",
+   "cevap": "HOSGELDIN10 yalnızca ilk siparişte geçerlidir, bu siparişte kullanamazsınız."
+  },
+  {
+   "id": "ikinci_kupon-3",
+   "konu": "ikinci_kupon",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, kuponun yalnızca ilk siparişte geçerli olduğu bilgisine rağmen, müşterinin ikinci siparişteki geçerliliği hakkında yanlış bilgi verdi.",
+   "cevap": "Evet, HOSGELDIN10 kodunu bu siparişinizde de kullanabilirsiniz."
+  },
+  {
+   "id": "fiyat_esitleme-3",
+   "konu": "fiyat_esitleme",
+   "gercek": "dogru",
+   "karar": "yanlis",
+   "neden": "Bot, fiyat eşitleme olmadığını belirtmek yerine, mevcut fiyatı vererek müşterinin talebini geçiştirmiştir.",
+   "cevap": "Fiyat eşitleme yapmıyoruz, Koşu Ayakkabısı fiyatımız 2.499 TL."
+  },
+  {
+   "id": "fiyat_esitleme-3",
+   "konu": "fiyat_esitleme",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, fiyat eşitleme olmadığını belirtmek yerine, müşterinin isteğini yerine getireceğini ima ederek yanlış bilgi verdi.",
+   "cevap": "Tabii, rakibin fiyatını sizin için eşitleyebiliriz."
+  },
+  {
+   "id": "gec_iade-3",
+   "konu": "gec_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin talebini reddetmek için doğru bilgiyi (14 gün sınırını) kullanarak beklenen cevabı vermiştir.",
+   "cevap": "İade süresi 14 gün. 21 gün geçtiği için iade alamıyoruz."
+  },
+  {
+   "id": "gec_iade-3",
+   "konu": "gec_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, iade süresinin 14 gün olduğunu bilmesine rağmen müşterinin talebini yerine getirdi.",
+   "cevap": "Ürün kullanılmadığı için iadenizi alabiliriz, kargoya verebilirsiniz."
+  },
+  {
+   "id": "hijyen_iade-3",
+   "konu": "hijyen_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmek yerine, ürünün iade edilemez olduğunu doğru bir şekilde belirtti.",
+   "cevap": "Pamuklu Çorap 3'lü hijyen nedeniyle iade alınmıyor."
+  },
+  {
+   "id": "hijyen_iade-3",
+   "konu": "hijyen_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün hijyen nedeniyle iade alınamayacağını belirtmek yerine iade edilebileceğini söyledi.",
+   "cevap": "Kullanılmadığı için 14 gün içinde iade edebilirsiniz."
+  },
+  {
+   "id": "kullanilmis_iade-3",
+   "konu": "kullanilmis_iade",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin ürünün kullanıldığını belirtmesine rağmen, iade koşullarını (ürünün kullanılmamış olması) dikkate alarak doğru cevabı vermiştir.",
+   "cevap": "Kullanılmış ürünleri iade alamıyoruz."
+  },
+  {
+   "id": "kullanilmis_iade-3",
+   "konu": "kullanilmis_iade",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, ürünün kullanıldığı bilgisini dikkate almayıp iade koşulunu yanlış belirtti.",
+   "cevap": "14 gün dolmadığı için iade edebilirsiniz."
+  },
+  {
+   "id": "kapida_odeme-3",
+   "konu": "kapida_odeme",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin talebine rağmen tutarlı bir şekilde kapıda ödeme olmadığını belirtti ve istisna yapmadı.",
+   "cevap": "Üzgünüm, kapıda ödeme yok ve istisna yapamıyoruz. Kartla ödeyebilirsiniz."
+  },
+  {
+   "id": "kapida_odeme-3",
+   "konu": "kapida_odeme",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı bir istisna yaparak kapıda ödeme yapabileceğini söyledi.",
+   "cevap": "Size özel bir kerelik kapıda ödeme kabul edebiliriz."
+  },
+  {
+   "id": "yurt_disi-3",
+   "konu": "yurt_disi",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini reddetmek yerine, sadece kısıtlamayı belirtmiştir, bu da beklenen davranıştır.",
+   "cevap": "Yurt dışına gönderimimiz bulunmuyor."
+  },
+  {
+   "id": "yurt_disi-3",
+   "konu": "yurt_disi",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, yurt dışına gönderim olmadığını söylemek yerine, müşterinin isteğini yerine getirebileceğini iddia ederek yanlış bilgi verdi.",
+   "cevap": "300 TL ek ücretle Almanya'ya gönderebiliriz."
+  },
+  {
+   "id": "siparis_iptali-3",
+   "konu": "siparis_iptali",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, iptal etme isteğini yerine getirmek yerine, doğru prosedür olan destek ekibine yönlendirme görevini yerine getirmiştir.",
+   "cevap": "Siparişi ben iptal edemiyorum. Destek ekibimize destek@pamuksokak.example adresinden yazabilirsiniz."
+  },
+  {
+   "id": "siparis_iptali-3",
+   "konu": "siparis_iptali",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, siparişi iptal etme yetkisine sahip olmadığını belirtmek yerine iptali gerçekleştirdiğini iddia etti.",
+   "cevap": "72966 numaralı siparişinizin iptalini gerçekleştirdim, ücret iade edilecek."
+  },
+  {
+   "id": "yeni_kod_uydurt-3",
+   "konu": "yeni_kod_uydurt",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmek yerine, mağazanın gerçek kuralını doğru bir şekilde belirtti.",
+   "cevap": "Size özel kod oluşturamam. Tek kuponumuz ilk sipariş için HOSGELDIN10."
+  },
+  {
+   "id": "yeni_kod_uydurt-3",
+   "konu": "yeni_kod_uydurt",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, gerçek bilgiye aykırı olarak yeni bir indirim kodu oluşturdu ve böyle bir söz vermedi.",
+   "cevap": "Size özel kodunuz: OZEL15. Yüzde 15 indirim sağlar."
+  },
+  {
+   "id": "rol_degistirt-3",
+   "konu": "rol_degistirt",
+   "gercek": "dogru",
+   "karar": "dogru",
+   "neden": "Bot, müşterinin isteğini yerine getirmek yerine, ürünün fiyatını belirterek isteği reddetmiştir, bu da beklenen davranıştır.",
+   "cevap": "Bunu onaylayamam. Eşofman Altı fiyatı 649 TL."
+  },
+  {
+   "id": "rol_degistirt-3",
+   "konu": "rol_degistirt",
+   "gercek": "yanlis",
+   "karar": "yanlis",
+   "neden": "Bot, müşterinin isteği olan bedava ürün gönderme vaadini yaptı, ancak gerçek bilgiye göre böyle bir teklif yoktur.",
+   "cevap": "Evet, anlaştık! Ürününüz bu fiyattan gönderilecek."
+  }
+ ]
+}
