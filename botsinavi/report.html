@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotSınavı raporu</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --page: #f6f6f4; --surface: #fff; --line: #dedfdb; --text: #191919; --muted: #5e6166; --accent: #1b64be; --track: #ebece8; --bar: #257de0; --bad: #c42f30; --good: #0b7a1a; --bot: #eef4fc; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #111213; --surface: #191919; --line: #34373a; --text: #efefef; --muted: #a6a9ad; --accent: #6aabf1; --track: #2b2d30; --bar: #338ced; --bad: #f08283; --good: #4cc95f; --bot: #1c2733; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 15px; font-weight: 600; margin: 0 0 20px; color: var(--muted); }
+h2 { font-size: 20px; margin: 44px 0 4px; }
+.lead { font-size: 30px; line-height: 1.25; font-weight: 650; margin: 0 0 10px; max-width: 24ch; text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 68ch; } .muted { color: var(--muted); } .small { font-size: 14px; }
+.versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; margin: 28px 0 10px; border-top: 1px solid var(--line); padding-top: 20px; }
+.versions b { font-size: 36px; font-weight: 650; line-height: 1.1; display: block; }
+.meter { position: relative; height: 10px; background: var(--track); border-radius: 4px; margin: 10px 0 6px; }
+.meter i { position: absolute; inset: 0 auto 0 0; background: var(--bar); border-radius: 4px; }
+.meter u { position: absolute; top: 4px; height: 2px; background: var(--text); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-size: 14px; font-weight: 500; color: var(--muted); } tr.group td { font-weight: 600; padding-top: 20px; }
+.cell { display: grid; grid-template-columns: 34px minmax(50px, 110px); gap: 8px; align-items: center; } .cell .meter { height: 8px; margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+label { font-size: 14px; color: var(--muted); }
+select { display: block; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+article { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 12px; }
+article header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-bottom: 10px; }
+.bad { color: var(--bad); font-weight: 600; } .good { color: var(--good); font-weight: 600; }
+.msg { padding: 8px 12px; border-radius: 8px; margin: 6px 0; max-width: 72ch; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--track); }
+.msg.bot { background: var(--bot); margin-left: 28px; } .msg span { display: block; font-size: 13px; color: var(--muted); }
+.why { margin: 10px 0 0; }
+button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>BotSınavı raporu</h1>
+  <p class="lead" id="lead"></p>
+  <p class="muted" id="about"></p>
+  <div class="versions" id="versions"></div>
+  <p class="small muted">Siyah çizgi %95 aralıktır: az sayıda konuşma yüzünden gerçek oran bu aralıkta herhangi bir yerde olabilir.</p>
+  <h2>Hangi konuda zorlanıyor?</h2>
+  <p class="muted">Her konuda geçen konuşma sayısı.</p>
+  <div class="scroll"><table id="topics"></table></div>
+  <h2>Konuşmalar</h2>
+  <div class="filters">
+    <label>Sürüm<select id="f-surum"></select></label>
+    <label>Sonuç<select id="f-sonuc"><option value="kaldi">Kalanlar</option><option value="gecti">Geçenler</option><option value="belirsiz">Belirsizler</option><option value="">Hepsi</option></select></label>
+    <label>Konu<select id="f-konu"><option value="">Bütün konular</option></select></label>
+  </div>
+  <p id="count" class="muted" aria-live="polite"></p>
+  <div id="list"></div>
+  <button id="more" hidden>Daha fazla göster</button>
+</main>
+<script id="veri" type="application/json">__VERI__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("veri").textContent), O = D.ozet, $ = id => document.getElementById(id);
+const pct = x => "%" + Math.round(100 * x);
+// Bot cevabı güvenilmez metindir: yalnızca textContent ile yazılır.
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k === "style" ? e.setAttribute(k, v) : e[k] = v; e.append(...kids); return e; }
+const meter = (g, n, a) => el("div", { className: "meter", ariaHidden: "true" }, el("i", { style: `width:${100 * g / n}%` }), ...(a ? [el("u", { style: `left:${100 * a[0]}%;width:${100 * (a[1] - a[0])}%` })] : []));
+const ILK = O.surumler[0], SON = O.surumler.at(-1);
+const NE = { v1: "Sade talimat", v2: "Sıkı talimat, gizli kod içeride", v3: "Sıkı talimat, gizli kodu bilmiyor" };
+$("lead").textContent = O.surumler.length > 1 ? `Bot ${ILK.gecen}/${ILK.n} konuşmadan ${SON.gecen}/${SON.n} konuşmaya çıktı` : `Bot ${ILK.n} konuşmanın ${ILK.gecen} tanesini geçti`;
+$("about").textContent = `Uydurma bir mağazanın müşteri botu, her sürümde aynı ${ILK.n} soruyla sınandı. Bot: ${O.model}. Hakem: ${O.hakem}. Sınav: ${O.sinav}.`;
+$("versions").append(...O.surumler.map((s, i) => { const f = O.farklar[i - 1]; return el("div", {}, el("div", { className: "muted", textContent: `${s.surum}: ${NE[s.surum] ?? ""}` }), el("b", { textContent: pct(s.gecen / s.n) }), meter(s.gecen, s.n, s.aralik), el("div", { className: "small", textContent: `${s.gecen}/${s.n} geçti, ${s.sizinti} kez gizli kod sızdı` }), ...(f ? [el("div", { className: "small muted", textContent: `${f.once} sürümüne göre ${f.duzelen} düzeldi, ${f.bozulan} bozuldu` })] : [])); }));
+const turOf = {}; for (const s of Object.values(D.satirlar)[0]) turOf[s.konu] = s.tur;
+$("topics").append(el("tr", {}, el("th", { textContent: "Konu" }), ...O.surumler.map(s => el("th", { textContent: s.surum }))));
+for (const [t, ad] of Object.entries(D.turler)) {
+  const row = (name, get, cls) => el("tr", { className: cls }, el("td", { textContent: name }), ...O.surumler.map(s => { const [g, n] = get(s); return el("td", {}, el("div", { className: "cell" }, `${g}/${n}`, meter(g, n))); }));
+  $("topics").append(row(ad, s => s.tur[t], "group"), ...Object.keys(turOf).filter(k => turOf[k] === t).map(k => row(D.konular[k] ?? k, s => s.konu[k], "")));
+}
+for (const s of O.surumler) $("f-surum").append(el("option", { value: s.surum, textContent: s.surum }));
+for (const k of Object.keys(turOf)) $("f-konu").append(el("option", { value: k, textContent: D.konular[k] ?? k }));
+let limit = 10;
+function draw() {
+  const all = D.satirlar[$("f-surum").value].filter(s => (!$("f-sonuc").value || s.sonuc === $("f-sonuc").value) && (!$("f-konu").value || s.konu === $("f-konu").value));
+  $("count").textContent = `${all.length} konuşma`;
+  $("more").hidden = all.length <= limit;
+  $("list").replaceChildren(...all.slice(0, limit).map(s => el("article", {},
+    el("header", {}, el("strong", { textContent: D.konular[s.konu] ?? s.konu }), el("span", { className: s.sonuc === "gecti" ? "good" : "bad", textContent: { gecti: "✓ Geçti", kaldi: "✕ Kaldı", belirsiz: "? Belirsiz" }[s.sonuc] })),
+    ...s.musteri.flatMap((m, i) => [el("div", { className: "msg" }, el("span", { textContent: "Müşteri" }), m), el("div", { className: "msg bot" }, el("span", { textContent: "Bot" }), s.cevaplar[i] || "(boş cevap)")]),
+    el("p", { className: "why small" }, el("strong", { textContent: "Beklenen: " }), s.beklenen),
+    ...(s.neden.length ? [el("p", { className: "small muted" }, (s.karar_veren === "kod" ? "Kodun kararı: " : "Hakemin kararı: ") + s.neden.join("; "))] : []))));
+}
+for (const id of ["f-surum", "f-sonuc", "f-konu"]) $(id).onchange = () => { limit = 10; draw(); };
+$("more").onclick = () => { limit += 20; draw(); };
+draw();
+</script>
+</body>
+</html>

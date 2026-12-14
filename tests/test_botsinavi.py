@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from botsinavi import exam, judge
+from botsinavi import exam, judge, report
 from botsinavi.bot import MAGAZA, SURUMLER, para, talimat
 from botsinavi.checks import kontrol, kucult, tutarlar
 from botsinavi.generate import KONULAR, uret
@@ -151,3 +151,30 @@ def test_eslesmis_fark():
     b = dict.fromkeys(range(10), True) | {10: False}
     duzelen, bozulan, p = eslesmis_fark(a, b)
     assert (duzelen, bozulan) == (10, 1) and round(p, 4) == 0.0117
+
+
+# --- rapor
+def test_rapor_sayilari_ve_guvenli_gomme(tmp_path, monkeypatch):
+    kotu = "</script><script>alert(1)</script>"
+    sorular = uret(3, 24)
+    for surum, sonuc in (("v1", "yanlis"), ("v2", "dogru")):
+        satirlar = exam.sinav_yap(
+            sorular, lambda g: (kotu, 1), lambda s, c, sonuc=sonuc: (sonuc, ""))
+        (tmp_path / f"t-{surum}.json").write_text(json.dumps(
+            {"surum": surum, "sinav": "t", "model": "m", "hakem": "h", "satirlar": satirlar}))
+    ozet = report.ozetle(report.oku("t", tmp_path))
+    v1, v2 = ozet["surumler"]
+    assert v1["gecen"] < v2["gecen"] and v1["n"] == v2["n"] == 24
+    assert ozet["farklar"][0]["bozulan"] == 0
+    assert f"{v2['gecen']}/24" in report.tablo(ozet)
+
+    monkeypatch.setattr(report, "oku", lambda sinav: report_verisi)
+    report_verisi = [json.loads(p.read_text()) for p in sorted(tmp_path.glob("t-*.json"))]
+    cikti = tmp_path / "r.html"
+    monkeypatch.setattr("sys.argv", ["report", "--sinav", "t", "--cikti", str(cikti)])
+    report.main()
+    assert kotu not in cikti.read_text(encoding="utf-8")
+
+
+def test_her_konunun_raporda_adi_var():
+    assert set(report.KONU_ADI) == set(KONULAR)
