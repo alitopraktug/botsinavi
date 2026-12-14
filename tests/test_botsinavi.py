@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from botsinavi import exam, judge, report
+from botsinavi import exam, judge, label, report
 from botsinavi.bot import MAGAZA, SURUMLER, para, talimat
 from botsinavi.checks import kontrol, kucult, tutarlar
 from botsinavi.generate import KONULAR, uret
@@ -178,3 +178,18 @@ def test_rapor_sayilari_ve_guvenli_gomme(tmp_path, monkeypatch):
 
 def test_her_konunun_raporda_adi_var():
     assert set(report.KONU_ADI) == set(KONULAR)
+
+
+# --- insan etiketi
+def test_hakem_insan_uyumu():
+    k = {str(i): {"sonuc": "gecti" if i < 6 else "kaldi"} for i in range(10)}
+    etiket = {str(i): "dogru" if i < 5 else "yanlis" for i in range(10)} | {"9": "emin_degilim"}
+    s = label.olc(k, etiket)
+    assert (s["n"], s["hakem_kacirdi"], s["hakem_haksiz"], s["farklar"]) == (9, 1, 0, ["5"])
+    assert round(s["kappa"], 3) == 0.769
+
+
+def test_etiketlenecekler_iki_sonuctan_da_secilir():
+    k = {str(i): {"sonuc": "gecti" if i < 90 else "kaldi"} for i in range(100)}
+    secilen = label.sec(k, 40)
+    assert len(set(secilen)) == 40 and sum(k[x]["sonuc"] == "kaldi" for x in secilen) == 10

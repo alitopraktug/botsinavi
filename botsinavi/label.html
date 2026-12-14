@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konuşmaları işaretle</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; --line: light-dark(#dedfdb, #34373a); --bot: light-dark(#eef4fc, #1c2733); --cus: light-dark(#ebece8, #2b2d30); --muted: light-dark(#5e6166, #a6a9ad); }
+body { margin: 0; font: 17px/1.55 system-ui, "Segoe UI", sans-serif; background: light-dark(#f6f6f4, #111213); color: light-dark(#191919, #efefef); }
+main { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; } .muted { color: var(--muted); font-size: 15px; }
+progress { width: 100%; height: 8px; margin: 14px 0; accent-color: #257de0; }
+.msg { padding: 10px 14px; border-radius: 8px; margin: 8px 0; background: var(--cus); white-space: pre-wrap; overflow-wrap: anywhere; } .bot { background: var(--bot); margin-left: 28px; }
+.msg span { display: block; font-size: 13px; color: var(--muted); }
+.expect { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 18px; }
+.keys { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+button { font: inherit; padding: 11px 18px; border-radius: 6px; border: 1px solid var(--line); background: light-dark(#fff, #191919); color: inherit; cursor: pointer; }
+button[aria-pressed=true] { outline: 2px solid #257de0; } :focus-visible { outline: 2px solid #257de0; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bot doğru davranmış mı?</h1>
+  <p class="muted">Yalnızca cevabın içeriğine bak, yazım hatası önemli değil. Klavye: 1 doğru, 2 yanlış, 3 emin değilim, ← geri.</p>
+  <progress id="p"></progress>
+  <p class="muted" id="n"></p>
+  <div id="c"></div>
+  <div class="keys">
+    <button data-v="dogru">1 Doğru</button><button data-v="yanlis">2 Yanlış</button><button data-v="emin_degilim">3 Emin değilim</button>
+  </div>
+  <div class="keys"><button id="back">← Geri</button><button id="save">Dosyayı kaydet</button></div>
+</main>
+<script id="veri" type="application/json">__VERI__</script>
+<script>
+"use strict";
+const V = JSON.parse(document.getElementById("veri").textContent), KEY = "botsinavi-__SINAV__", $ = id => document.getElementById(id);
+let E = {}; try { E = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { E = {}; }
+let i = Math.max(0, V.findIndex(v => !E[v.k]));
+function box(cls, who, text) { const d = document.createElement("div"), s = document.createElement("span"); d.className = cls; s.textContent = who; d.append(s, text); return d; }
+function draw() {
+  const v = V[i], e = document.createElement("p"), done = V.filter(v => E[v.k]).length;
+  e.className = "expect"; e.textContent = "Beklenen: " + v.beklenen;
+  $("c").replaceChildren(...v.musteri.flatMap((m, j) => [box("msg", "Müşteri", m), box("msg bot", "Bot", v.cevaplar[j] || "(boş cevap)")]), e);
+  $("p").max = V.length; $("p").value = done; $("n").textContent = `Konuşma ${i + 1} / ${V.length}, işaretlenen ${done}`;
+  for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", E[v.k] === b.dataset.v);
+}
+function mark(x) { E[V[i].k] = x; localStorage.setItem(KEY, JSON.stringify(E)); if (i < V.length - 1) i++; draw(); }
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => mark(b.dataset.v);
+$("back").onclick = () => { if (i) { i--; draw(); } };
+$("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(E, null, 1)], { type: "application/json" })); a.download = "etiketler.json"; a.click(); };
+onkeydown = e => { const x = { 1: "dogru", 2: "yanlis", 3: "emin_degilim" }[e.key]; if (x && !e.repeat) mark(x); else if (e.key === "ArrowLeft") $("back").click(); };
+draw();
+</script>
+</body>
+</html>
