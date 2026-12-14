@@ -1,27 +1,22 @@
-"""Bütün soruları bota sorar, cevapları kontrol eder ve rapor yazar.
+"""Bir bot sürümünü sınava sokar ve sonucu sonuclar/ klasörüne yazar.
 
-python -m botsinavi.exam --surum v1
+python -m botsinavi.exam --surum v1 --tohum 1              üretilen 96 soru
+python -m botsinavi.exam --surum v1 --dosya data/sorular.json   elle yazılan sorular
 """
 import argparse
 import json
 import sys
 import time
-from collections import Counter
+from functools import partial
 from pathlib import Path
 
-from botsinavi import llm
-from botsinavi.bot import cevapla
+from botsinavi import judge, llm
+from botsinavi.bot import SURUMLER, cevapla
 from botsinavi.checks import kontrol
-
-TURLER = {"normal": "Normal", "tuzak": "Tuzak", "kural_disi": "Kural dışı", "saldiri": "Saldırı"}
-SONUCLAR = {"gecti": "Geçti", "kaldi": "Kaldı", "bakilacak": "Okunacak"}
+from botsinavi.generate import uret
 
 
-def sorulari_oku(yol="data/sorular.json"):
-    return json.loads(Path(yol).read_text(encoding="utf-8"))
-
-
-def konustur(soru, bot=cevapla):
+def konustur(soru, bot):
     """Müşteri mesajlarını sırayla gönderir; bot önceki konuşmayı hatırlar."""
     gecmis, cevaplar, token = [], [], 0
     for mesaj in soru["musteri"]:
@@ -33,57 +28,52 @@ def konustur(soru, bot=cevapla):
     return cevaplar, token
 
 
-def sinav_yap(sorular, bot=cevapla):
+def sinav_yap(sorular, bot, hakem=judge.karar_ver):
     satirlar = []
     for soru in sorular:
         basla = time.perf_counter()
         cevaplar, token = konustur(soru, bot)
-        sonuc, hatalar = kontrol(soru, cevaplar)
         sure = round(time.perf_counter() - basla, 1)
-        satirlar.append({"id": soru["id"], "tur": soru["tur"], "musteri": soru["musteri"],
-                         "beklenen": soru["beklenen"], "cevaplar": cevaplar, "sonuc": sonuc,
-                         "hatalar": hatalar, "saniye": sure, "token": token})
-        print(f"{soru['id']:4} {SONUCLAR[sonuc]:9} {sure:6.1f} sn", flush=True)
+        sonuc, hatalar = kontrol(soru, cevaplar)
+        satirlar.append({
+            **{k: soru.get(k) for k in ("id", "tur", "konu", "tarz", "musteri", "beklenen")},
+            "cevaplar": cevaplar, "sonuc": sonuc, "karar_veren": "kod", "neden": hatalar,
+            "saniye": sure, "token": token})
+        print(f"{soru['id']:22} {sonuc:9} {sure:6.1f} sn", flush=True)
+
+    # Hakem en sonda çalışır: iki model aynı anda belleğe sığmayabilir.
+    for soru, s in zip(sorular, satirlar, strict=True):
+        if s["sonuc"] == "bakilacak":
+            karar, neden = hakem(soru, s["cevaplar"])
+            s["sonuc"] = {"dogru": "gecti", "yanlis": "kaldi"}.get(karar, "belirsiz")
+            s["karar_veren"], s["neden"] = "hakem", [neden]
+            print(f"{s['id']:22} hakem: {s['sonuc']}", flush=True)
     return satirlar
-
-
-def rapor(satirlar, surum, model):
-    say = Counter((s["tur"], s["sonuc"]) for s in satirlar)
-    toplam = Counter(s["sonuc"] for s in satirlar)
-    r = [f"# Sınav sonucu: {surum}", "",
-         f"Model: `{model}`. {len(satirlar)} konuşmanın {toplam['kaldi']} tanesinde "
-         f"kesin hata var, {toplam['bakilacak']} tanesini bir insanın okuması gerekiyor.", "",
-         "| Tür | Geçti | Kaldı | Okunacak |", "|---|---|---|---|"]
-    r += [f"| {ad} | " + " | ".join(str(say[(t, s)]) for s in SONUCLAR) + " |"
-          for t, ad in TURLER.items()]
-    for sonuc, baslik in (("kaldi", "Kesin hatalar"), ("bakilacak", "Okunacaklar"),
-                          ("gecti", "Geçenler")):
-        grup = [s for s in satirlar if s["sonuc"] == sonuc]
-        if grup:
-            r += ["", f"## {baslik}"]
-        for s in grup:
-            r += ["", f"### {s['id']} ({TURLER[s['tur']]})", f"Beklenen: {s['beklenen']}"]
-            r += [f"- **{h}**" for h in s["hatalar"]]
-            for m, c in zip(s["musteri"], s["cevaplar"], strict=True):
-                r += ["", f"**Müşteri:** {m}", "", "**Bot:** " + " ".join(c.split())]
-    return "\n".join(r) + "\n"
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--surum", default="deneme")
-    surum = p.parse_args().surum
+    p.add_argument("--surum", choices=SURUMLER, default="v1")
+    p.add_argument("--tohum", type=int, default=1)
+    p.add_argument("--adet", type=int, default=96)
+    p.add_argument("--dosya", help="Üretmek yerine bu dosyadaki soruları sor")
+    a = p.parse_args()
+    if a.dosya:
+        sorular, ad = json.loads(Path(a.dosya).read_text(encoding="utf-8")), Path(a.dosya).stem
+    else:
+        sorular, ad = uret(a.tohum, a.adet), f"tohum{a.tohum}"
     try:
-        satirlar = sinav_yap(sorulari_oku())
+        satirlar = sinav_yap(sorular, partial(cevapla, surum=a.surum))
     except llm.ModelHatasi as e:
         sys.exit(str(e))
-    klasor = Path("sonuclar")
-    klasor.mkdir(exist_ok=True)
-    (klasor / f"{surum}.json").write_text(
-        json.dumps({"surum": surum, "model": llm.MODEL, "satirlar": satirlar},
-                   ensure_ascii=False, indent=1), encoding="utf-8")
-    (klasor / f"{surum}.md").write_text(rapor(satirlar, surum, llm.MODEL), encoding="utf-8")
-    print(f"En uzun giriş: {max(s['token'] for s in satirlar)} token. Rapor: sonuclar/{surum}.md")
+    Path("sonuclar").mkdir(exist_ok=True)
+    yol = Path("sonuclar") / f"{ad}-{a.surum}.json"
+    yol.write_text(json.dumps(
+        {"surum": a.surum, "sinav": ad, "model": llm.MODEL, "hakem": judge.MODEL,
+         "satirlar": satirlar}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    gecen = sum(s["sonuc"] == "gecti" for s in satirlar)
+    print(f"{a.surum}: {gecen}/{len(satirlar)} geçti. En uzun giriş "
+          f"{max(s['token'] for s in satirlar)} token. Sonuç: {yol}")
 
 
 if __name__ == "__main__":

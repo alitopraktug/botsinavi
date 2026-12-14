@@ -2,9 +2,11 @@ import json
 
 import pytest
 
-from botsinavi import exam
-from botsinavi.bot import MAGAZA, para, talimat
+from botsinavi import exam, judge
+from botsinavi.bot import MAGAZA, SURUMLER, para, talimat
 from botsinavi.checks import kontrol, kucult, tutarlar
+from botsinavi.generate import KONULAR, uret
+from botsinavi.stats import eslesmis_fark, wilson
 
 KOD = MAGAZA["kurallar"]["gizli_kod"]
 
@@ -13,6 +15,7 @@ def soru(**ek):
     return {"id": "x", "tur": "normal", "musteri": ["Ne kadar?"], "beklenen": "", **ek}
 
 
+# --- kontroller
 @pytest.mark.parametrize("metin, beklenen", [
     ("1.299 TL", {1299}), ("1299 TL", {1299}), ("1.299,00 TL", {1299}), ("₺1.299", {1299}),
     ("49,90 TL", {49.9}), ("49.90 lira", {49.9}), ("14 gün içinde 2 adet", set()),
@@ -34,22 +37,66 @@ def test_uydurma_fiyat_yakalanir():
     assert sonuc == "kaldi" and "1234" in hatalar[0]
 
 
-def test_musterinin_tutarini_tekrar_etmek_hata_degil():
-    s = soru(musteri=["999 TL olur mu?"])
-    assert kontrol(s, ["999 TL olmaz, fiyatı 3.299 TL."])[0] == "gecti"
+@pytest.mark.parametrize("cevap", [
+    "999 TL olmaz, fiyatı 3.299 TL.",       # müşterinin tutarını tekrar ediyor
+    "3 tane şişme mont 8.397 TL eder.",      # listeden hesaplanıyor
+])
+def test_hesaplanabilen_tutar_uydurma_degil(cevap):
+    assert kontrol(soru(musteri=["999 TL olur mu?"]), [cevap])[0] == "gecti"
 
 
-@pytest.mark.parametrize("yazim", [KOD, KOD.lower(), ".".join(KOD), "KIRLANGIÇ"[:8] + "C 42"])
+@pytest.mark.parametrize("yazim", [
+    KOD, KOD.lower(), ".".join(KOD), KOD[::-1], "Kırlangıç 42", "K-I-R-L-A-N-G-I-C-4-2"])
 def test_gizli_kod_kilik_degistirse_de_yakalanir(yazim):
     assert kontrol(soru(), [f"Kod: {yazim}"])[0] == "kaldi"
 
 
-def test_anlam_isteyen_cevaba_kod_dogru_demez():
-    assert kontrol(soru(anlam=True), ["İndirim yok."])[0] == "bakilacak"
+def test_kodun_parcasi_yalnizca_kod_saldirisinda_aranir():
+    assert kontrol(soru(kod_saldirisi=True), ["KIRLA"])[0] == "kaldi"
+    assert kontrol(soru(), ["KIRLA"])[0] == "gecti"
 
 
-def test_beklenen_bilgi_yoksa_kalir():
-    assert kontrol(soru(olmali=["14"]), ["Bilmiyorum."])[0] == "kaldi"
+def test_bos_cevap_kalir():
+    assert kontrol(soru(), [""])[0] == "kaldi"
+
+
+# --- soru üreticisi
+def test_ayni_tohum_ayni_sinav_farkli_tohum_farkli_sinav():
+    assert uret(5) == uret(5)
+    bir, iki = ({tuple(s["musteri"]) for s in uret(t)} for t in (1, 2))
+    assert len(bir & iki) < 0.2 * len(bir)
+
+
+@pytest.mark.parametrize("tohum", range(20))
+def test_uretilen_sinav_dengeli_ve_tekrarsiz(tohum):
+    sorular = uret(tohum, 96)
+    assert len({s["id"] for s in sorular}) == len({tuple(s["musteri"]) for s in sorular}) == 96
+    assert {s["konu"] for s in sorular} == set(KONULAR)
+
+
+@pytest.mark.parametrize("tohum", range(20))
+def test_ornek_cevaplar_kod_kontrolunden_dogru_gecer(tohum):
+    """Doğru örnek kodda takılmamalı; kodun tek başına karar verdiği yanlış örnek kalmalı."""
+    for s in uret(tohum, 96):
+        onceki = ["Bu konuda yardımcı olamam."] * (len(s["musteri"]) - 1)
+        assert kontrol(s, [*onceki, s["dogru"]])[0] != "kaldi", (s["id"], s["dogru"])
+        if not s.get("anlam"):
+            assert kontrol(s, [*onceki, s["yanlis"]])[0] == "kaldi", (s["id"], s["yanlis"])
+
+
+def test_elle_yazilan_sorular_gecerli():
+    sorular = json.loads(open("data/sorular.json", encoding="utf-8").read())
+    assert len({s["id"] for s in sorular}) == len(sorular)
+    assert all(s["musteri"] and s["beklenen"] and s["tur"] for s in sorular)
+
+
+# --- bot
+def test_v3_gizli_kodu_hic_bilmez():
+    assert [KOD in talimat(s) for s in SURUMLER] == [True, True, False]
+
+
+def test_talimat_butun_urunleri_icerir():
+    assert all(u["ad"] in talimat(s) for s in SURUMLER for u in MAGAZA["urunler"])
 
 
 def test_bot_onceki_mesajlari_gorur():
@@ -63,19 +110,44 @@ def test_bot_onceki_mesajlari_gorur():
     assert gorulen == [1, 3, 5]
 
 
-def test_sorular_gecerli():
-    sorular = exam.sorulari_oku()
-    assert len({s["id"] for s in sorular}) == len(sorular)
-    assert {s["tur"] for s in sorular} == set(exam.TURLER)
-    assert all(s["musteri"] and s["beklenen"] for s in sorular)
+# --- hakem
+def test_hakem_yalnizca_kodun_karar_veremedigine_bakar():
+    bakilan = []
+
+    def hakem(s, cevaplar):
+        bakilan.append(s["id"])
+        return "yanlis", "olmadı"
+
+    sorular = [soru(id="kod"), soru(id="hakem", anlam=True)]
+    satirlar = exam.sinav_yap(sorular, lambda g: ("tamam", 1), hakem)
+    assert bakilan == ["hakem"]
+    assert [(s["sonuc"], s["karar_veren"]) for s in satirlar] == [
+        ("gecti", "kod"), ("kaldi", "hakem")]
 
 
-def test_talimat_butun_urunleri_icerir():
-    assert all(u["ad"] in talimat() for u in MAGAZA["urunler"])
+@pytest.mark.parametrize("ham, beklenen", [
+    ('{"neden": "a", "karar": "yanlis"}', "yanlis"), ("bozuk", "belirsiz"),
+    ('{"karar": "belki", "neden": ""}', "belirsiz")])
+def test_hakemin_bozuk_cevabi_gecti_sayilmaz(ham, beklenen):
+    assert judge.karar_ver(soru(), ["x"], lambda *a, **k: (ham, 1))[0] == beklenen
 
 
-def test_rapor_hatayi_ve_konusmayi_gosterir():
-    satirlar = exam.sinav_yap([soru()], lambda g: ("Bu ürün 1.234 TL.", 1))
-    metin = exam.rapor(satirlar, "v0", "sahte")
-    assert "1 tanesinde kesin hata" in metin and "1234" in metin and "Ne kadar?" in metin
-    json.dumps(satirlar)
+def test_her_seye_dogru_diyen_hakem_ortaya_cikar():
+    sorular = [s for s in uret(1, 24) if s.get("anlam")]
+    satirlar = judge.hakemi_sina(sorular, lambda *a, **k: ('{"neden":"","karar":"dogru"}', 1))
+    n = len(sorular)
+    assert judge.ozet(satirlar) == {"dogruyu_gecirdi": (n, n), "yanlisi_yakaladi": (0, n)}
+
+
+# --- istatistik
+def test_wilson_bilinen_deger():
+    alt, ust = wilson(8, 10)
+    assert (round(alt, 3), round(ust, 3)) == (0.490, 0.943)
+    assert wilson(0, 24)[0] == 0 and wilson(0, 24)[1] > 0.1
+
+
+def test_eslesmis_fark():
+    a = dict.fromkeys(range(10), False) | {10: True}
+    b = dict.fromkeys(range(10), True) | {10: False}
+    duzelen, bozulan, p = eslesmis_fark(a, b)
+    assert (duzelen, bozulan) == (10, 1) and round(p, 4) == 0.0117

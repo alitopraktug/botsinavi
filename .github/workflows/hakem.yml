@@ -1,0 +1,33 @@
+# Hakem adaylarını, cevabı baştan bilinen konuşmalarla sınar.
+name: Hakem sınavı
+on:
+  workflow_dispatch:
+    inputs:
+      tohum: { description: "Soru tohumu", default: "7" }
+      adet: { description: "Üretilecek soru sayısı", default: "72" }
+      modeller: { description: "JSON listesi", default: '["gemma3:4b", "gemma4:e2b", "qwen3.5:4b"]' }
+permissions:
+  contents: read
+
+jobs:
+  hakem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { model: "${{ fromJSON(inputs.modeller) }}" }
+    env:
+      BOTSINAVI_HAKEM: ${{ matrix.model }}
+      TOHUM: ${{ inputs.tohum }}
+      ADET: ${{ inputs.adet }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: ./.github/actions/model
+        with: { modeller: "${{ matrix.model }}" }
+      - run: python -m botsinavi.judge --tohum "$TOHUM" --adet "$ADET"
+      - id: ad
+        run: echo "ad=${BOTSINAVI_HAKEM//:/-}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with: { name: "hakem-${{ steps.ad.outputs.ad }}", path: sonuclar/hakem-*.json }
