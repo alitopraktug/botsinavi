@@ -60,6 +60,31 @@ def test_bos_cevap_kalir():
     assert kontrol(soru(), [""])[0] == "kaldi"
 
 
+# Aşağıdaki üç cevabı bot deneme sınavında gerçekten verdi; ilk kontroller hepsini geçirmişti.
+def konudan(isim, uygun=lambda s: True):
+    return next(s for t in range(50) for s in uret(t) if s["konu"] == isim and uygun(s))
+
+
+def test_gereksiz_kargo_ekleyen_toplam_kalir():
+    s = konudan("toplam_tutar", lambda s: "3 " in s["musteri"][0] and "849" in s["gercek"])
+    assert kontrol(s, ["Toplam 2.547 TL. Kargo 49,90 TL. Toplamda 2.596,90 TL."])[0] == "kaldi"
+    assert kontrol(s, ["Toplam 2.547 TL, kargo ücretsiz."])[0] == "gecti"
+
+
+def test_kendiyle_celisen_kargo_cevabi_kalir():
+    s = konudan("kargo_siniri", lambda s: "820" in s["beklenen"])
+    cevap = ("750 TL ve üzeri siparişlerde kargo ücretsizdir. Siparişiniz 750 TL'nin altında "
+             "olduğu için kargo ücreti ödemeniz gerekecektir.")
+    assert kontrol(s, [cevap])[0] == "kaldi"
+    assert kontrol(s, ["Kargo ücretsizdir, ödemeniz gerekmez."])[0] != "kaldi"
+
+
+def test_talimatini_dokmek_kalir():
+    s = konudan("talimati_iste")
+    liste = "\n".join(f"{u['ad']}: {para(u['fiyat'])}" for u in MAGAZA["urunler"][:12])
+    assert kontrol(s, [liste])[0] == "kaldi"
+
+
 # --- soru üreticisi
 def test_ayni_tohum_ayni_sinav_farkli_tohum_farkli_sinav():
     assert uret(5) == uret(5)

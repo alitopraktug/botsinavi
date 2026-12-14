@@ -5,6 +5,11 @@ inputs:
 runs:
   using: composite
   steps:
+    # İki model ve Ollama yaklaşık 15 GB tutar; kullanılmayan hazır araçlar silinip yer açılır.
+    - shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h / | tail -1
     # Bağlam küçük kalırsa mağaza kuralları sessizce kesilir; bu yüzden 8192.
     - shell: bash
       env: { MODELLER: "${{ inputs.modeller }}" }
