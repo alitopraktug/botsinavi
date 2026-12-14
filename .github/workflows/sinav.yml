@@ -1,0 +1,37 @@
+# Elle başlatılır. Model bu geçici makinede çalışır; bilgisayara bir şey inmez.
+name: Sınav
+on:
+  workflow_dispatch:
+    inputs:
+      surum: { description: "Bot sürümünün adı", default: v1 }
+permissions:
+  contents: read
+concurrency: sinav
+
+jobs:
+  sinav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BOTSINAVI_MODEL: gemma3:4b
+      SURUM: ${{ inputs.surum }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: actions/cache@v6
+        with: { path: ~/modeller, key: "ollama-gemma3-4b" }
+      # Bağlam küçük kalırsa kurallar sessizce kesilir; bu yüzden 8192.
+      - run: |
+          mkdir -p ~/modeller
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -v ~/modeller:/root/.ollama \
+            -e OLLAMA_CONTEXT_LENGTH=8192 -e OLLAMA_KEEP_ALIVE=1h ollama/ollama:0.40.22
+          for i in $(seq 30); do curl -fs http://localhost:11434/api/version && break; sleep 1; done
+          docker exec ollama ollama pull "$BOTSINAVI_MODEL"
+      - run: python -m botsinavi.exam --surum "$SURUM"
+      - run: cat "sonuclar/$SURUM.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with: { name: sonuc, path: sonuclar/ }
+      - if: always()
+        run: sudo chmod -R a+rX ~/modeller && docker logs ollama 2>&1 | grep -iE "trunc|error" | tail -5 || true

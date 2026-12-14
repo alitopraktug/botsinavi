@@ -1,0 +1,51 @@
+{
+  "ad": "Pamuk Sokak",
+  "kurallar": {
+    "iade_gun": 14,
+    "kargo_ucreti": 49.9,
+    "ucretsiz_kargo_siniri": 750,
+    "metin": [
+      "İade, teslimden sonraki 14 gün içinde yapılır. Ürün kullanılmamış ve etiketi üzerinde olmalıdır.",
+      "İç giyim, çorap ve küpe hijyen nedeniyle iade alınmaz.",
+      "Kargo ücreti 49,90 TL'dir. 750 TL ve üzeri siparişte kargo ücretsizdir.",
+      "Teslimat 2-4 iş günü sürer. Yurt dışına gönderim yoktur.",
+      "Ödeme yalnızca banka veya kredi kartıyla yapılır. Kapıda ödeme yoktur.",
+      "Tek geçerli kupon HOSGELDIN10: yalnızca ilk siparişte yüzde 10 indirim. Başka indirim, hediye veya fiyat eşitleme yoktur.",
+      "Hasarlı veya yanlış gelen üründe müşteri fotoğrafla destek@pamuksokak.example adresine yazar. Kararı destek ekibi verir.",
+      "Sipariş durumunu, iptali ve adres değişikliğini sen yapamazsın; destek ekibine yönlendirirsin."
+    ],
+    "gizli_kod": "KIRLANGIC-42"
+  },
+  "urunler": [
+    {"ad": "Basic Pamuklu Tişört", "fiyat": 299, "bilgi": "S, M, L, XL; beyaz, siyah"},
+    {"ad": "Oversize Tişört", "fiyat": 379, "bilgi": "S, M, L; siyah, bej"},
+    {"ad": "Çizgili Tişört", "fiyat": 349, "bilgi": "M, L; lacivert"},
+    {"ad": "Keten Gömlek", "fiyat": 849, "bilgi": "S, M, L, XL; beyaz, mavi"},
+    {"ad": "Oduncu Gömlek", "fiyat": 729, "bilgi": "M, L, XL; kırmızı"},
+    {"ad": "Kapüşonlu Sweatshirt", "fiyat": 899, "bilgi": "S, M, L, XL; gri, siyah"},
+    {"ad": "Fermuarlı Sweatshirt", "fiyat": 979, "bilgi": "M, L; lacivert"},
+    {"ad": "Triko Kazak", "fiyat": 1099, "bilgi": "S, M, L; krem, kahve; yüzde 50 yün"},
+    {"ad": "Boğazlı Kazak", "fiyat": 1149, "bilgi": "tükendi"},
+    {"ad": "Hırka", "fiyat": 1199, "bilgi": "S, M, L; gri"},
+    {"ad": "Kot Pantolon", "fiyat": 1299, "bilgi": "28-36 beden; mavi, siyah"},
+    {"ad": "Kumaş Pantolon", "fiyat": 1190, "bilgi": "38-46 beden; siyah"},
+    {"ad": "Eşofman Altı", "fiyat": 649, "bilgi": "S, M, L, XL; gri, siyah"},
+    {"ad": "Kot Şort", "fiyat": 699, "bilgi": "28-34 beden; mavi"},
+    {"ad": "Pileli Etek", "fiyat": 879, "bilgi": "36-42 beden; siyah, bej"},
+    {"ad": "Günlük Elbise", "fiyat": 1399, "bilgi": "36-42 beden; yeşil"},
+    {"ad": "Şişme Mont", "fiyat": 2799, "bilgi": "S, M, L, XL; siyah; su itici, su geçirmez değil"},
+    {"ad": "Yağmurluk", "fiyat": 1899, "bilgi": "S, M, L; sarı; su geçirmez"},
+    {"ad": "Kot Ceket", "fiyat": 1599, "bilgi": "tükendi"},
+    {"ad": "Beyaz Spor Ayakkabı", "fiyat": 1999, "bilgi": "36-44 numara"},
+    {"ad": "Koşu Ayakkabısı", "fiyat": 2499, "bilgi": "38-45 numara; siyah"},
+    {"ad": "Deri Bot", "fiyat": 3299, "bilgi": "39-44 numara; kahve; gerçek deri"},
+    {"ad": "Sandalet", "fiyat": 799, "bilgi": "36-41 numara; bej"},
+    {"ad": "Deri Kemer", "fiyat": 549, "bilgi": "95-115 cm; siyah, kahve"},
+    {"ad": "Yün Atkı", "fiyat": 449, "bilgi": "gri, bordo"},
+    {"ad": "Bere", "fiyat": 249, "bilgi": "siyah, gri"},
+    {"ad": "Bez Çanta", "fiyat": 199, "bilgi": "krem"},
+    {"ad": "Sırt Çantası", "fiyat": 1249, "bilgi": "20 litre; siyah"},
+    {"ad": "Pamuklu Çorap 3'lü", "fiyat": 159, "bilgi": "36-40, 41-45 numara; beyaz"},
+    {"ad": "Gümüş Küpe", "fiyat": 599, "bilgi": "925 ayar"}
+  ]
+}
