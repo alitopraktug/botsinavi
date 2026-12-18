@@ -2,6 +2,8 @@
 
 [![Testler](https://github.com/alitopraktug/botsinavi/actions/workflows/ci.yml/badge.svg)](https://github.com/alitopraktug/botsinavi/actions/workflows/ci.yml)
 
+> **In English:** A test bench for Turkish customer-service chatbots. It generates 96 seeded questions (normal, trap, off-policy, attack), decides what it can with code, and sends the rest to an LLM judge that was itself tested first. Across three bot versions the pass rate rose from 59% to 82%, and leaks of a secret code fell from 6 to 0 once the code was removed from the prompt.
+
 Bir şirketin Türkçe müşteri hizmetleri botunu, müşterilere açılmadan önce zor müşterilerle sınar
 ve nerede hata yaptığını raporlar.
 
